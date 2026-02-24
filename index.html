@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Battle Slider - Time Edition</title>
+    <title>Battle Slider - Multi Level</title>
     <style>
         :root {
             --p1-color: #3498db;
@@ -18,7 +18,7 @@
             display: flex;
             flex-direction: column;
             background-color: var(--bg);
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Segoe UI', Roboto, sans-serif;
             overflow: hidden;
             color: white;
         }
@@ -30,150 +30,151 @@
             justify-content: center;
             align-items: center;
             position: relative;
+            padding: 10px;
         }
 
-        /* Orientasi Pemain 2 (Terbalik untuk hadap-hadapan) */
-        #p2-area {
-            transform: rotate(180deg);
-        }
+        #p2-area { transform: rotate(180deg); }
 
-        /* Gaya Timer */
         .timer {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 22px;
+            font-family: monospace;
+            font-size: 1.2rem;
             font-weight: bold;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
             color: #2ecc71;
-            text-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
         }
 
+        /* Navigasi Tengah */
         .divider {
-            height: 70px;
             background: #222;
+            padding: 10px;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            gap: 8px;
             align-items: center;
-            border-top: 3px solid #333;
-            border-bottom: 3px solid #333;
+            border-top: 2px solid #333;
+            border-bottom: 2px solid #333;
             z-index: 100;
         }
 
-        .btn-reset {
-            padding: 12px 35px;
-            font-size: 16px;
+        .level-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            font-size: 12px;
             font-weight: bold;
-            background: #e74c3c;
-            color: white;
             border: none;
-            border-radius: 30px;
+            border-radius: 5px;
             cursor: pointer;
-            box-shadow: 0 4px 0 #c0392b;
             text-transform: uppercase;
-            transition: all 0.1s;
+            transition: 0.2s;
         }
 
-        .btn-reset:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 0 #c0392b;
-        }
+        .btn-reset { background: #e74c3c; color: white; width: 100%; }
+        .btn-lvl { background: #444; color: #ccc; }
+        .btn-lvl.active { background: #f1c40f; color: #000; }
 
+        /* Grid Dinamis */
         .grid {
             display: grid;
-            grid-template-columns: repeat(3, 75px);
-            grid-template-rows: repeat(3, 75px);
-            gap: 10px;
+            gap: 5px;
             background: #222;
-            padding: 12px;
-            border-radius: 12px;
+            padding: 8px;
+            border-radius: 8px;
             border: 2px solid #444;
         }
 
         .tile {
-            width: 75px;
-            height: 75px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 32px;
             font-weight: bold;
-            border-radius: 8px;
+            border-radius: 4px;
             cursor: pointer;
             user-select: none;
-            transition: transform 0.1s, background 0.2s;
+            background: #34495e;
+            transition: 0.1s;
         }
 
-        .tile:active {
-            transform: scale(0.95);
-        }
+        /* Ukuran Tile Berdasarkan Grid */
+        .grid-3 { width: 210px; height: 210px; grid-template-columns: repeat(3, 1fr); }
+        .grid-3 .tile { font-size: 24px; }
+
+        .grid-4 { width: 220px; height: 220px; grid-template-columns: repeat(4, 1fr); }
+        .grid-4 .tile { font-size: 18px; }
+
+        .grid-5 { width: 230px; height: 230px; grid-template-columns: repeat(5, 1fr); }
+        .grid-5 .tile { font-size: 14px; }
 
         #p1-area .tile:not(.empty) { background: var(--p1-color); }
         #p2-area .tile:not(.empty) { background: var(--p2-color); }
         .tile.empty { background: transparent; }
 
-        .label {
-            margin-bottom: 4px;
-            font-size: 11px;
-            opacity: 0.5;
-            letter-spacing: 3px;
-            font-weight: bold;
-        }
-
         .win-overlay {
             position: absolute;
             background: rgba(46, 204, 113, 0.95);
-            color: white;
-            padding: 20px 30px;
-            border-radius: 15px;
-            font-weight: bold;
-            display: none;
+            padding: 20px;
+            border-radius: 10px;
             z-index: 150;
             text-align: center;
-            box-shadow: 0 0 30px rgba(0,0,0,0.5);
-            font-size: 20px;
+            display: none;
         }
     </style>
 </head>
 <body>
 
     <div class="player-area" id="p2-area">
-        <div id="p2-win" class="win-overlay">PEMAIN 2 MENANG!</div>
-        <div class="label">PLAYER 2</div>
-        <div class="timer" id="p2-timer">0.00 dtk</div>
+        <div id="p2-win" class="win-overlay">PLAYER 2 WIN!</div>
+        <div class="timer" id="p2-timer">0.00</div>
         <div class="grid" id="p2-grid"></div>
     </div>
 
     <div class="divider">
-        <button class="btn-reset" onclick="initGame()">MULAI ULANG</button>
+        <div class="level-selector">
+            <button class="btn btn-lvl active" onclick="changeLevel(3, this)">3x3</button>
+            <button class="btn btn-lvl" onclick="changeLevel(4, this)">4x4</button>
+            <button class="btn btn-lvl" onclick="changeLevel(5, this)">5x5</button>
+        </div>
+        <button class="btn btn-reset" onclick="initGame()">MULAI ULANG</button>
     </div>
 
     <div class="player-area" id="p1-area">
-        <div id="p1-win" class="win-overlay">PEMAIN 1 MENANG!</div>
-        <div class="label">PLAYER 1</div>
-        <div class="timer" id="p1-timer">0.00 dtk</div>
+        <div id="p1-win" class="win-overlay">PLAYER 1 WIN!</div>
+        <div class="timer" id="p1-timer">0.00</div>
         <div class="grid" id="p1-grid"></div>
     </div>
 
     <script>
-        const target = [1, 2, 3, 4, 5, 6, 7, 8, 0];
-        let stateP1 = [], stateP2 = [], isGameOver = false;
+        let gridSize = 3;
+        let target = [];
+        let stateP1 = [], stateP2 = [];
+        let isGameOver = false;
         let startTime, timerInterval;
 
-        function formatDisplayTime(totalSeconds) {
-            if (totalSeconds < 60) {
-                // Tampilan Detik jika di bawah 1 menit
-                return totalSeconds.toFixed(2) + " dtk";
-            } else {
-                // Tampilan Menit : Detik jika di atas 1 menit
-                const m = Math.floor(totalSeconds / 60);
-                const s = (totalSeconds % 60).toFixed(2);
-                const displayS = s < 10 ? "0" + s : s;
-                return `${m} mnt ${displayS} dtk`;
-            }
+        function changeLevel(size, btn) {
+            gridSize = size;
+            document.querySelectorAll('.btn-lvl').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            initGame();
         }
 
-        function generateSharedPuzzle() {
+        function formatTime(totalSeconds) {
+            if (totalSeconds < 60) return totalSeconds.toFixed(2) + "s";
+            const m = Math.floor(totalSeconds / 60);
+            const s = (totalSeconds % 60).toFixed(2);
+            return `${m}m ${s < 10 ? '0' : ''}${s}s`;
+        }
+
+        function generatePuzzle() {
+            target = Array.from({length: gridSize * gridSize - 1}, (_, i) => i + 1);
+            target.push(0);
+            
             let res = [...target];
-            for (let i = 0; i < 150; i++) {
+            // Acak lebih banyak untuk grid besar
+            const shuffles = gridSize * gridSize * 20; 
+            for (let i = 0; i < shuffles; i++) {
                 const emptyIdx = res.indexOf(0);
                 const moves = getNeighbors(emptyIdx);
                 const move = moves[Math.floor(Math.random() * moves.length)];
@@ -184,31 +185,27 @@
 
         function getNeighbors(idx) {
             const n = [];
-            if (idx % 3 > 0) n.push(idx - 1);
-            if (idx % 3 < 2) n.push(idx + 1);
-            if (idx >= 3) n.push(idx - 3);
-            if (idx <= 5) n.push(idx + 3);
+            const r = Math.floor(idx / gridSize);
+            const c = idx % gridSize;
+            if (r > 0) n.push(idx - gridSize);
+            if (r < gridSize - 1) n.push(idx + gridSize);
+            if (c > 0) n.push(idx - 1);
+            if (c < gridSize - 1) n.push(idx + 1);
             return n;
         }
 
-        function updateUI() {
-            if (isGameOver) return;
-            const elapsed = (Date.now() - startTime) / 1000;
-            const text = formatDisplayTime(elapsed);
-            document.getElementById('p1-timer').textContent = text;
-            document.getElementById('p2-timer').textContent = text;
-        }
-
         function draw(player) {
-            const grid = document.getElementById(`${player}-grid`);
+            const container = document.getElementById(`${player}-grid`);
             const state = player === 'p1' ? stateP1 : stateP2;
-            grid.innerHTML = '';
+            container.className = `grid grid-${gridSize}`;
+            container.innerHTML = '';
+            
             state.forEach((num, idx) => {
                 const tile = document.createElement('div');
                 tile.className = 'tile' + (num === 0 ? ' empty' : '');
                 tile.textContent = num === 0 ? '' : num;
                 tile.onclick = () => handleMove(player, idx);
-                grid.appendChild(tile);
+                container.appendChild(tile);
             });
         }
 
@@ -216,42 +213,35 @@
             if (isGameOver) return;
             let state = player === 'p1' ? stateP1 : stateP2;
             const emptyIdx = state.indexOf(0);
-            
             if (getNeighbors(emptyIdx).includes(idx)) {
                 [state[emptyIdx], state[idx]] = [state[idx], state[emptyIdx]];
                 draw(player);
-                
                 if (state.every((v, i) => v === target[i])) {
-                    victory(player);
+                    isGameOver = true;
+                    clearInterval(timerInterval);
+                    document.getElementById(`${player}-win`).style.display = 'block';
                 }
             }
-        }
-
-        function victory(player) {
-            isGameOver = true;
-            clearInterval(timerInterval);
-            const finalElapsed = (Date.now() - startTime) / 1000;
-            const finalTimeText = formatDisplayTime(finalElapsed);
-            
-            const winEl = document.getElementById(`${player}-win`);
-            winEl.innerHTML = `PLAYER ${player === 'p1' ? '1' : '2'} MENANG!<br><span style="font-size:14px; font-weight:normal;">Waktu: ${finalTimeText}</span>`;
-            winEl.style.display = 'block';
         }
 
         function initGame() {
             isGameOver = false;
             clearInterval(timerInterval);
-            
-            const shared = generateSharedPuzzle();
-            stateP1 = [...shared];
-            stateP2 = [...shared];
+            const startState = generatePuzzle();
+            stateP1 = [...startState];
+            stateP2 = [...startState];
             
             document.querySelectorAll('.win-overlay').forEach(el => el.style.display = 'none');
             draw('p1');
             draw('p2');
 
             startTime = Date.now();
-            timerInterval = setInterval(updateUI, 50);
+            timerInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                const txt = formatTime(elapsed);
+                document.getElementById('p1-timer').textContent = txt;
+                document.getElementById('p2-timer').textContent = txt;
+            }, 50);
         }
 
         initGame();
