@@ -3,200 +3,258 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pro Slide Battle</title>
+    <title>Battle Slider - Time Edition</title>
     <style>
         :root {
             --p1-color: #3498db;
             --p2-color: #e67e22;
             --bg: #111;
-            --tile-size: 80px;
-            --gap: 8px;
         }
 
         body {
-            margin: 0; padding: 0; height: 100vh;
-            display: flex; flex-direction: column;
-            background: var(--bg); font-family: 'Segoe UI', sans-serif;
-            overflow: hidden; color: white;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            color: white;
         }
 
         .player-area {
-            flex: 1; display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             position: relative;
         }
 
-        #p2-area { transform: rotate(180deg); }
+        /* Orientasi Pemain 2 (Terbalik untuk hadap-hadapan) */
+        #p2-area {
+            transform: rotate(180deg);
+        }
+
+        /* Gaya Timer */
+        .timer {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2ecc71;
+            text-shadow: 0 0 10px rgba(46, 204, 113, 0.3);
+        }
 
         .divider {
-            height: 60px; background: #222;
-            display: flex; justify-content: center; align-items: center;
-            border-top: 2px solid #333; border-bottom: 2px solid #333;
+            height: 70px;
+            background: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 3px solid #333;
+            border-bottom: 3px solid #333;
             z-index: 100;
         }
 
         .btn-reset {
-            padding: 10px 30px; font-weight: bold; font-size: 16px;
-            background: #e74c3c; color: white; border: none;
-            border-radius: 30px; cursor: pointer;
-            box-shadow: 0 4px 0 #c0392b;
-        }
-
-        /* Container Papan Utama */
-        .board {
-            position: relative;
-            width: calc((var(--tile-size) * 3) + (var(--gap) * 2));
-            height: calc((var(--tile-size) * 3) + (var(--gap) * 2));
-            background: #222; border-radius: 12px;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-        }
-
-        /* Elemen Kotak */
-        .tile {
-            position: absolute;
-            width: var(--tile-size);
-            height: var(--tile-size);
-            display: flex; justify-content: center; align-items: center;
-            font-size: 32px; font-weight: bold; border-radius: 8px;
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 30px;
             cursor: pointer;
-            /* ANIMASI SLIDE LEMBUT */
-            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-            user-select: none;
-            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3), 0 2px 5px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 0 #c0392b;
+            text-transform: uppercase;
+            transition: all 0.1s;
         }
 
-        #p1-area .tile { background: var(--p1-color); }
-        #p2-area .tile { background: var(--p2-color); }
+        .btn-reset:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #c0392b;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 75px);
+            grid-template-rows: repeat(3, 75px);
+            gap: 10px;
+            background: #222;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #444;
+        }
+
+        .tile {
+            width: 75px;
+            height: 75px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .tile:active {
+            transform: scale(0.95);
+        }
+
+        #p1-area .tile:not(.empty) { background: var(--p1-color); }
+        #p2-area .tile:not(.empty) { background: var(--p2-color); }
+        .tile.empty { background: transparent; }
+
+        .label {
+            margin-bottom: 4px;
+            font-size: 11px;
+            opacity: 0.5;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
 
         .win-overlay {
-            position: absolute; background: #2ecc71;
-            padding: 15px 30px; border-radius: 50px;
-            font-weight: bold; display: none; z-index: 50;
-            box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+            position: absolute;
+            background: rgba(46, 204, 113, 0.95);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-weight: bold;
+            display: none;
+            z-index: 150;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            font-size: 20px;
         }
     </style>
 </head>
 <body>
 
     <div class="player-area" id="p2-area">
-        <div id="p2-win" class="win-overlay">MENANG!</div>
-        <div class="board" id="p2-board"></div>
+        <div id="p2-win" class="win-overlay">PEMAIN 2 MENANG!</div>
+        <div class="label">PLAYER 2</div>
+        <div class="timer" id="p2-timer">0.00 dtk</div>
+        <div class="grid" id="p2-grid"></div>
     </div>
 
     <div class="divider">
-        <button class="btn-reset" onclick="resetGame()">RESET GAME</button>
+        <button class="btn-reset" onclick="initGame()">MULAI ULANG</button>
     </div>
 
     <div class="player-area" id="p1-area">
-        <div id="p1-win" class="win-overlay">MENANG!</div>
-        <div class="board" id="p1-board"></div>
+        <div id="p1-win" class="win-overlay">PEMAIN 1 MENANG!</div>
+        <div class="label">PLAYER 1</div>
+        <div class="timer" id="p1-timer">0.00 dtk</div>
+        <div class="grid" id="p1-grid"></div>
     </div>
 
     <script>
-        const TILE_SIZE = 80;
-        const GAP = 8;
         const target = [1, 2, 3, 4, 5, 6, 7, 8, 0];
-        let p1Data = [], p2Data = [], isGameOver = false;
+        let stateP1 = [], stateP2 = [], isGameOver = false;
+        let startTime, timerInterval;
 
-        function getCoord(index) {
-            return {
-                x: (index % 3) * (TILE_SIZE + GAP),
-                y: Math.floor(index / 3) * (TILE_SIZE + GAP)
-            };
-        }
-
-        function createBoard(playerId, state) {
-            const board = document.getElementById(`${playerId}-board`);
-            board.innerHTML = '';
-            const data = [];
-
-            state.forEach((num, index) => {
-                if (num === 0) {
-                    data.push({ num: 0, index: index, el: null });
-                } else {
-                    const el = document.createElement('div');
-                    el.className = 'tile';
-                    el.textContent = num;
-                    const pos = getCoord(index);
-                    el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-                    el.onclick = () => moveLogic(playerId, num);
-                    board.appendChild(el);
-                    data.push({ num: num, index: index, el: el });
-                }
-            });
-            return data;
-        }
-
-        function moveLogic(playerId, num) {
-            if (isGameOver) return;
-            const data = (playerId === 'p1') ? p1Data : p2Data;
-            const clicked = data.find(t => t.num === num);
-            const empty = data.find(t => t.num === 0);
-
-            const cR = Math.floor(clicked.index / 3), cC = clicked.index % 3;
-            const eR = Math.floor(empty.index / 3), eC = empty.index % 3;
-
-            if (cR === eR || cC === eC) {
-                // Cari kotak-kotak yang harus ikut bergeser
-                const toMove = data.filter(t => {
-                    if (t.num === 0) return false;
-                    const tR = Math.floor(t.index / 3), tC = t.index % 3;
-                    if (cR === eR && tR === cR) {
-                        return (eC < cC) ? (tC > eC && tC <= cC) : (tC < eC && tC >= cC);
-                    }
-                    if (cC === eC && tC === cC) {
-                        return (eR < cR) ? (tR > eR && tR <= cR) : (tR < eR && tR >= cR);
-                    }
-                    return false;
-                });
-
-                if (toMove.length > 0) {
-                    // Geser koordinat
-                    const moveDir = (cR === eR) ? (eC < cC ? -1 : 1) : (eR < cR ? -3 : 3);
-                    const oldEmptyIdx = empty.index;
-                    
-                    toMove.forEach(t => {
-                        t.index += (moveDir * -1);
-                        const pos = getCoord(t.index);
-                        t.el.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-                    });
-
-                    empty.index = clicked.index;
-                    checkWin(playerId, data);
-                }
+        function formatDisplayTime(totalSeconds) {
+            if (totalSeconds < 60) {
+                // Tampilan Detik jika di bawah 1 menit
+                return totalSeconds.toFixed(2) + " dtk";
+            } else {
+                // Tampilan Menit : Detik jika di atas 1 menit
+                const m = Math.floor(totalSeconds / 60);
+                const s = (totalSeconds % 60).toFixed(2);
+                const displayS = s < 10 ? "0" + s : s;
+                return `${m} mnt ${displayS} dtk`;
             }
         }
 
-        function checkWin(playerId, data) {
-            const current = new Array(9);
-            data.forEach(t => current[t.index] = t.num);
-            if (current.every((v, i) => v === target[i])) {
-                isGameOver = true;
-                document.getElementById(`${playerId}-win`).style.display = 'block';
-            }
-        }
-
-        function resetGame() {
-            isGameOver = false;
-            // Buat acakan yang sama
-            let sharedState = [...target];
+        function generateSharedPuzzle() {
+            let res = [...target];
             for (let i = 0; i < 150; i++) {
-                const emptyIdx = sharedState.indexOf(0);
-                const n = [];
-                if (emptyIdx % 3 > 0) n.push(emptyIdx - 1);
-                if (emptyIdx % 3 < 2) n.push(emptyIdx + 1);
-                if (emptyIdx >= 3) n.push(emptyIdx - 3);
-                if (emptyIdx <= 5) n.push(emptyIdx + 3);
-                const move = n[Math.floor(Math.random() * n.length)];
-                [sharedState[emptyIdx], sharedState[move]] = [sharedState[move], sharedState[emptyIdx]];
+                const emptyIdx = res.indexOf(0);
+                const moves = getNeighbors(emptyIdx);
+                const move = moves[Math.floor(Math.random() * moves.length)];
+                [res[emptyIdx], res[move]] = [res[move], res[emptyIdx]];
             }
-
-            p1Data = createBoard('p1', [...sharedState]);
-            p2Data = createBoard('p2', [...sharedState]);
-            document.querySelectorAll('.win-overlay').forEach(el => el.style.display = 'none');
+            return res;
         }
 
-        resetGame();
+        function getNeighbors(idx) {
+            const n = [];
+            if (idx % 3 > 0) n.push(idx - 1);
+            if (idx % 3 < 2) n.push(idx + 1);
+            if (idx >= 3) n.push(idx - 3);
+            if (idx <= 5) n.push(idx + 3);
+            return n;
+        }
+
+        function updateUI() {
+            if (isGameOver) return;
+            const elapsed = (Date.now() - startTime) / 1000;
+            const text = formatDisplayTime(elapsed);
+            document.getElementById('p1-timer').textContent = text;
+            document.getElementById('p2-timer').textContent = text;
+        }
+
+        function draw(player) {
+            const grid = document.getElementById(`${player}-grid`);
+            const state = player === 'p1' ? stateP1 : stateP2;
+            grid.innerHTML = '';
+            state.forEach((num, idx) => {
+                const tile = document.createElement('div');
+                tile.className = 'tile' + (num === 0 ? ' empty' : '');
+                tile.textContent = num === 0 ? '' : num;
+                tile.onclick = () => handleMove(player, idx);
+                grid.appendChild(tile);
+            });
+        }
+
+        function handleMove(player, idx) {
+            if (isGameOver) return;
+            let state = player === 'p1' ? stateP1 : stateP2;
+            const emptyIdx = state.indexOf(0);
+            
+            if (getNeighbors(emptyIdx).includes(idx)) {
+                [state[emptyIdx], state[idx]] = [state[idx], state[emptyIdx]];
+                draw(player);
+                
+                if (state.every((v, i) => v === target[i])) {
+                    victory(player);
+                }
+            }
+        }
+
+        function victory(player) {
+            isGameOver = true;
+            clearInterval(timerInterval);
+            const finalElapsed = (Date.now() - startTime) / 1000;
+            const finalTimeText = formatDisplayTime(finalElapsed);
+            
+            const winEl = document.getElementById(`${player}-win`);
+            winEl.innerHTML = `PLAYER ${player === 'p1' ? '1' : '2'} MENANG!<br><span style="font-size:14px; font-weight:normal;">Waktu: ${finalTimeText}</span>`;
+            winEl.style.display = 'block';
+        }
+
+        function initGame() {
+            isGameOver = false;
+            clearInterval(timerInterval);
+            
+            const shared = generateSharedPuzzle();
+            stateP1 = [...shared];
+            stateP2 = [...shared];
+            
+            document.querySelectorAll('.win-overlay').forEach(el => el.style.display = 'none');
+            draw('p1');
+            draw('p2');
+
+            startTime = Date.now();
+            timerInterval = setInterval(updateUI, 50);
+        }
+
+        initGame();
     </script>
 </body>
 </html>
